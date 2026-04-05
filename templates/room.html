@@ -1,0 +1,307 @@
+
+{% extends 'base.html' %}
+
+{%block hotbar %}
+    {% if current_user.id == room_obj.user_id %}
+    <form method="post" action="/toggle_lock">
+        <button class="hotbtn">
+            {% if room_obj.is_locked %} 🔒 Locked {% else %} 🔓 Unlocked {% endif %}
+        </button>
+    </form>
+    {% endif %}
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <form method="post" action="/leave_room">
+        <button class="hotbtn" name="leave" id="leave">Leave room</button>
+    </form>
+    <a class="hotbtn" href="/join">Join room</a>
+    <a href="/logout" class="hotbtn">Log out</a>
+
+    
+{%endblock%}
+{%block content%}
+<div class="rooms" id="rooms">
+    <button class="closebtn" onclick="toggleMenu()">☰</button>
+    <form action="/room" method="get">
+        {%for room in rooms %}
+            <div class="system" id="rooms">
+                <button onclick="loadMessage('{{content}}')" class="room" name="id" value="{{ room.code }}">{{ room.code }}</button>
+            </div>
+        {%endfor%}
+    </form>
+</div>
+
+<div class="message_box">
+
+    <h2 class="Header">Chat room: {{code}}</h2>
+    
+    <div class = 'messages' id = messages>
+
+    </div>
+    <div class = 'input1'>
+        <div id="filePreview" >
+            <span id="previewContent"></span>
+            <button onclick="cancelFile()">✕ cancel</button>
+        </div>
+        <div class = 'input'>
+        <input type="text" rows = 3 placeholder="message" name="message" id="message" class="inp">
+        <input type="file" id="fileInput" style="display:none" accept="image/*,video/*,.pdf,.txt,.doc,.docx,.zip" onchange="handleFileSelect(this)">
+        <button type="button" class="hotbtn" onclick="document.getElementById('fileInput').click()">📎</button>
+        <button type="button" name="send" id="sendbtn" onclick="SendMessage()" class="homebtn"> ➤ </button>
+        </div >
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    let socketio = io()
+
+    const messages = document.getElementById("messages")
+
+    const CreateMessages = (name, msg, date, isMine, type, file_url, file_name, file_type) => {
+    const div = document.createElement("div");
+
+    if (type === "system") {
+        div.className = "system";
+        const s1 = document.createElement("span");
+        const s2 = document.createElement("span");
+        s1.textContent = `${name} ${msg}`;
+        s2.textContent = date;
+        s2.className   = "muted";
+        div.appendChild(s1);
+        div.appendChild(s2);
+
+    }
+    else if (type === "file") {
+        div.className = isMine ? "mytext" : "text";
+
+        if (!isMine) {
+            const nameSpan = document.createElement("span");
+            nameSpan.className   = "muted";
+            nameSpan.textContent = name;
+            div.appendChild(nameSpan);
+        }
+
+        let fileEl;
+        if (file_type === "image") {
+            fileEl       = document.createElement("img");
+            fileEl.src   = file_url;
+            fileEl.alt   = file_name;
+            fileEl.style.cssText = "max-width:min(250px, 100%); max-height:250px; border-radius:8px; display:block; margin-top:4px; cursor:pointer; width:100%;";
+            fileEl.onclick = () => window.open(file_url, "_blank");
+        } else if (file_type === "video") {
+            fileEl          = document.createElement("video");
+            fileEl.src      = file_url;
+            fileEl.controls = true;
+            fileEl.style.cssText = "max-width:min(280px, 100%); border-radius:8px; display:block; margin-top:4px;";
+        } else {
+            fileEl           = document.createElement("a");
+            fileEl.href      = file_url;
+            fileEl.target    = "_blank";
+            fileEl.download  = file_name;
+            fileEl.textContent = `📄 ${file_name}`;
+        }
+
+        div.appendChild(fileEl);
+        const timeDiv  = document.createElement("div");
+        timeDiv.className = "TIME";
+        const dateSpan = document.createElement("span");
+        dateSpan.className   = "muted";
+        dateSpan.textContent = date;
+        timeDiv.appendChild(dateSpan);
+        div.appendChild(timeDiv);
+    } else if (isMine) {
+        div.className  = "mytext";
+        const s1 = document.createElement("span");
+        const timeDiv  = document.createElement("div");
+        const s2 = document.createElement("span");
+        s1.textContent   = msg;
+        s2.textContent   = date;
+        s2.className     = "muted";
+        timeDiv.className = "TIME";
+        timeDiv.appendChild(s2);
+        div.appendChild(s1);
+        div.appendChild(timeDiv);
+
+    } 
+    
+    else {
+        div.className  = "text";
+        const s1 = document.createElement("span");
+        const s2 = document.createElement("span");
+        const timeDiv  = document.createElement("div");
+        const s3 = document.createElement("span");
+        s1.textContent   = name;
+        s1.className     = "muted";
+        s2.textContent   = msg;
+        s3.textContent   = date;
+        s3.className     = "muted";
+        timeDiv.className = "TIME";
+        timeDiv.appendChild(s3);
+        div.appendChild(s1);
+        div.appendChild(s2);
+        div.appendChild(timeDiv);
+    }
+
+    messages.appendChild(div);
+    setTimeout(() => { messages.scrollTop = messages.scrollHeight; }, 0);
+};
+
+    socketio.on("message", (data) => {
+         const myName = {{ session.get('name') | tojson }} ;
+         const isMine = myName == data.name
+         const type = data.type
+         CreateMessages(data.name, data.message, data.date, isMine, type, data.file_url, data.file_name, data.file_type)
+    });
+
+    const SendMessage = () => {
+        if (document.getElementById("fileInput").files.length > 0) {
+            sendFile();
+            return;
+        }
+        const message = document.getElementById("message");
+        if (message.value === "") return;
+        socketio.emit("message", { data: message.value });
+        message.value = "";
+    };
+
+    function loadMessage(content){
+        for(message in content){
+            CreateMessages(message.id,message.content,message.date,false,"text")
+        }
+    };
+    
+    function toggleMenu() {
+        document.getElementById("rooms").classList.toggle("active");
+    };
+
+window.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        SendMessage()
+    }
+});
+
+let selectedFile = null;
+
+function handleFileSelect(input) {
+    if (!input.files || input.files.length === 0) return;
+    selectedFile = input.files[0];
+    if (selectedFile.size > 10 * 1024 * 1024) {
+        alert("File too large. Max 10MB.");
+        cancelFile();
+        return;
+    }
+    const preview        = document.getElementById("filePreview");
+    const previewContent = document.getElementById("previewContent");
+    preview.style.display = "flex";
+    if (selectedFile.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.src   = URL.createObjectURL(selectedFile);
+        img.style.cssText = "max-height:60px; border-radius:4px; margin-right:8px;";
+        previewContent.innerHTML = "";
+        previewContent.appendChild(img);
+    } else {
+        previewContent.textContent = `📄 ${selectedFile.name}`;
+    }
+}
+
+function cancelFile() {
+    selectedFile = null;
+    document.getElementById("fileInput").value           = "";
+    document.getElementById("filePreview").style.display = "none";
+    document.getElementById("previewContent").innerHTML  = "";
+}
+
+async function sendFile() {
+    if (!selectedFile) {
+        document.getElementById("sendbtn").textContent = "➤";
+        return;
+    }
+    
+    const sendBtn = document.getElementById("sendbtn");
+    sendBtn.disabled    = true;
+    sendBtn.textContent = "⏳";
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+    try {
+        const response = await fetch("/upload", { method: "POST", body: formData });
+        const result   = await response.json();
+        if (result.error) alert("Upload failed: " + result.error);
+    } catch (err) {
+        alert("Upload failed: " + err.message);
+    } finally {
+        cancelFile();
+        sendBtn.disabled    = false;
+        sendBtn.textContent = "➤";
+    }
+}
+
+window.addEventListener("beforeunload", () => {
+    socketio.emit("manual_leave");
+});
+
+</script>
+<script type="text/javascript">
+    socketio.on("disconnect", (reason) => {
+    console.log("Disconnected:", reason);
+    showStatus("Reconnecting...");
+});
+
+socketio.on("connect", () => {
+    console.log("Connected:", socketio.id);
+    hideStatus();
+});
+
+socketio.on("connect_error", (err) => {
+    console.log("Connection error:", err.message);
+    showStatus("Connection lost — " + err.message);
+});
+
+function showStatus(msg) {
+    let banner = document.getElementById("status-banner");
+    if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "status-banner";
+        banner.style.cssText = `
+            position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+            background:var(--accent);color:#fff;padding:8px 20px;
+            border-radius:20px;font-size:12px;z-index:999;
+        `;
+        document.body.appendChild(banner);
+    }
+    banner.textContent = msg;
+    banner.style.display = "block";
+}
+
+function hideStatus() {
+    const banner = document.getElementById("status-banner");
+    if (banner) banner.style.display = "none";
+}
+
+
+
+</script>
+    
+<script>
+    const chatHistory = [
+        {% for msg in messages %}
+        {
+            "author":    {{ msg.author.username               | tojson }},
+            "content":   {{ (msg.content   or "")             | tojson }},
+            "date":      {{ msg.date.strftime('%d/%m/%Y %H:%M') | tojson }},
+            "file_url":  {{ (msg.file_url  or "")             | tojson }},
+            "file_name": {{ (msg.file_name or "")             | tojson }},
+            "file_type": {{ (msg.file_type or "")             | tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const myName = {{ session.get('name') | tojson }};
+
+    chatHistory.forEach(m => {
+        const type = m.file_url ? "file" : "message";
+        CreateMessages(m.author, m.content, m.date, m.author === myName, type, m.file_url, m.file_name, m.file_type);
+    });
+</script>
+
+
+{% endblock %}

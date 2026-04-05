@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESTING</title>
+    <link rel="icon" type="image/x-icon" href="{{url_for('static',filename='pics/icon.png')}}">
+
+    <link rel="stylesheet" href="{{url_for('static',filename='css/style.css')}}">
+    <script 
+      src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"
+      integrity="sha512-q/dWJ3kcmjBLU4Qc47E4A9kTB4m3wuTY7vkFJDTZKjTs8jhyGQnaUrxa0Ytd0ssMZhbNua9hE+E7Qv1j+DyZwA=="
+      crossorigin="anonymous"
+    ></script>
+</head>
+<body class="main">
+    
+    <div class="hotbar">
+        <div class="mainbtn">
+        {%block hotbar%}
+        {% endblock %}
+        </div>
+        <div id="theme">
+        <button onclick="toggleTheme()" id= "drk" class="hotbtn"> ⏾ </button>
+        </div>
+    </div>
+    
+    
+    
+    <div class = 'content'>
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <script type="text/javascript">
+    function toggleTheme() {
+    const root    = document.documentElement;
+    const isDark  = root.getAttribute('data-theme') === 'dark';
+    const button  = document.getElementById("drk");
+
+    if (isDark) {
+        root.removeAttribute('data-theme');
+        button.textContent = "⏾";
+        localStorage.setItem('theme', 'light');
+    } else {
+        root.setAttribute('data-theme', 'dark');
+        button.textContent = "☀︎";
+        localStorage.setItem('theme', 'dark');
+    }
+}
+
+window.addEventListener('load', () => {
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById("drk").textContent = "☀︎";
+    }
+});
+</script>
+    
+</body>
+</html>

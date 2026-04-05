@@ -1,0 +1,22 @@
+{%extends "base.html"%}
+{% block content %}
+    
+   <form method="POST" class="buttons">
+    <h3 class="Header">Enter the chat room</h3>
+    <div class="join">
+        <input type="text" placeholder="room code" name="code" value="{{code}}" class="inp">
+        <button type="submit" name="join" class="homebtn" id="join">Join a room</button>
+    </div>
+
+    <button type="submit" name="create" class="homebtn" id="create-btn">create a room</button>
+    <button type="submit" name="rando" class="homebtn" id="create-btn">join random</button>
+    {% if rooms %}
+    <a href="/my_rooms" class="homebtn" name="myrooms">Go to my rooms</a>
+    {% endif %}
+
+    {%if error%}    
+        <p class="error">{{error}}</p>
+    {%endif%}
+   </form>
+
+{% endblock %}

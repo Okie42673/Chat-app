@@ -1,0 +1,38 @@
+{% extends 'base.html'%}
+{% block content%}
+
+    <form class="buttons" method="post">
+        <h1 class="Header" >Sign Up</h1>
+        <div class="laels">
+            <label for="text">Email:</label>
+            <input type="email" name="email" id="email" class="inp">
+        </div>
+        <div class="laels">
+            <label for="text">Username:</label>
+            <input type="text" name="username" id="username" class="inp">
+        </div>
+        <div class="laels">
+            <label for="text">Password:</label>
+            <input type="password" name="password1" id="password1" class="inp">
+        </div>
+        <div class="laels">
+            <label for="text">Confirm Password:</label>
+            <input type="password" name="password2" id="password2" class="inp">
+        </div >
+        <button class="homebtn" type="submit">
+            Signup
+        </button>
+        
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="error">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+    </form>
+
+{%endblock%}

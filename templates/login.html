@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{%block content%}
+    <form class="buttons" method="post">
+        <h1 class="Header">Loginpage</h1>
+        
+        <div class="laels">
+            <label for="text" >Email:</label>
+            <input type="email" class="inp" name="email">
+        </div>
+        
+        <div class="laels">
+            <label for="text">Password:</label>
+            <input type="password" class="inp" name="password">
+        </div>
+        <button type="submit" class="homebtn">Log in</button>
+        <p>No account?<a href="/signup">Signup</a></p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="error">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </form>
+
+{% endblock %}
