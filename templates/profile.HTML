@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block hotbar %}
+    <a class="hotbtn" href="/my_rooms">💬 Back to Chat</a>
+    <a class="hotbtn" href="/join">Join Room</a>
+    <a class="hotbtn" href="/logout">Log out</a>
+{% endblock %}
+{% block content %}
+<div class="profile-wrapper">
+ 
+    <div class="profile-banner">
+        {% if user.banner_url %}
+            <img src="{{ user.banner_url }}" alt="banner">
+        {% else %}
+            <div class="profile-banner-placeholder"></div>
+        {% endif %}
+    </div>
+ 
+    <div class="profile-body">
+ 
+        <div class="profile-top-row">
+            <div class="profile-avatar">
+                {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" alt="avatar">
+                {% else %}
+                    <div class="profile-avatar-fallback">
+                        {{ user.username[0].upper() }}
+                    </div>
+                {% endif %}
+            </div>
+            {% if is_own_profile %}
+            <a href="/profile/edit" class="hotbtn profile-edit-btn">Edit Profile</a>
+            {% endif %}
+        </div>
+ 
+        <div class="profile-info">
+            <h2 class="profile-displayname">{{ user.display_name or user.username }}</h2>
+            <p class="profile-username">@{{ user.username }}</p>
+            {% if user.bio %}
+                <p class="profile-bio">{{ user.bio }}</p>
+            {% else %}
+                <p class="profile-bio profile-bio-empty">No bio yet.</p>
+            {% endif %}
+            <p class="profile-joined">Joined {{ user.joined_at.strftime('%B %Y') }}</p>
+        </div>
+ 
+        <div class="profile-stats">
+            <div class="stat">
+                <span class="stat-number">{{ message_count }}</span>
+                <span class="stat-label">Messages</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ room_count }}</span>
+                <span class="stat-label">Rooms Created</span>
+            </div>
+        </div>
+ 
+    </div>
+</div>
+{% endblock %}

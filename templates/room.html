@@ -14,9 +14,8 @@
         <button class="hotbtn" name="leave" id="leave">Leave room</button>
     </form>
     <a class="hotbtn" href="/join">Join room</a>
+    <a class="hotbtn" href="/profile/{{ current_user.username }}"> Profile</a>
     <a href="/logout" class="hotbtn">Log out</a>
-
-    
 {%endblock%}
 {%block content%}
 <div class="rooms" id="rooms">
@@ -62,9 +61,10 @@
 
     if (type === "system") {
         div.className = "system";
-        const s1 = document.createElement("span");
+        const s1 = document.createElement("a");
         const s2 = document.createElement("span");
-        s1.textContent = `${name} ${msg}`;
+        s1.innerHTML = `<a href="/profile/${name}" style="color:inherit;text-decoration:none;font-weight:600;position:relative;z-index:1;">${name}</a>`;
+        s1.className = "muted";
         s2.textContent = date;
         s2.className   = "muted";
         div.appendChild(s1);
@@ -76,7 +76,8 @@
 
         if (!isMine) {
             const nameSpan = document.createElement("span");
-            nameSpan.className   = "muted";
+            nameSpan.className = "muted";
+            nameSpan.innerHTML = `<a href="/profile/${name}" style="color:inherit;text-decoration:none;font-weight:600;position:relative;z-index:1;">${name}</a>`;
             nameSpan.textContent = name;
             div.appendChild(nameSpan);
         }
@@ -130,7 +131,7 @@
         const s2 = document.createElement("span");
         const timeDiv  = document.createElement("div");
         const s3 = document.createElement("span");
-        s1.textContent   = name;
+        s1.innerHTML = `<a href="/profile/${name}" style="color:inherit;text-decoration:none;font-weight:600;">${name}</a>`;
         s1.className     = "muted";
         s2.textContent   = msg;
         s3.textContent   = date;

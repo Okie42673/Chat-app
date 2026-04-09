@@ -15,7 +15,11 @@ class User(db.Model, UserMixin):
     #rooms= db.relationship('Room', backref='creator', lazy=True)
     messages= db.relationship('Message', backref='author', lazy=True)
     rooms    = db.relationship('Room', secondary=user_rooms, backref='members')
-
+    display_name = db.Column(db.String(100), nullable=True)
+    bio          = db.Column(db.String(300), nullable=True)
+    banner_url   = db.Column(db.String(500), nullable=True)
+    avatar_url   = db.Column(db.String(500), nullable=True)
+    joined_at    = db.Column(db.DateTime,    default=db.func.now())
 class Room(db.Model):
     id= db.Column(db.Integer, primary_key=True) 
     code= db.Column(db.String(10), unique=True)

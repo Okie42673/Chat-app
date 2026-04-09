@@ -89,7 +89,7 @@ def home():
             return redirect(url_for("auth.room"))
 
         return redirect(url_for("auth.home"))
-    
+     
 
     return render_template("home.html", rooms = rooma)
 
@@ -353,3 +353,65 @@ def upload_file():
 
     return jsonify({"success": True}), 200
 
+@auth.route("/profile/<username>")
+@login_required
+def profile(username):
+    user = User.query.filter_by(username=username).first()
+    if not user:
+        return redirect(url_for("auth.home"))
+    
+    message_count = Message.query.filter_by(user_id=user.id).count()
+    room_count    = Room.query.filter_by(user_id=user.id).count()
+    is_own_profile = current_user.id == user.id
+
+    return render_template("profile.html",
+        user           = user,
+        message_count  = message_count,
+        room_count     = room_count,
+        is_own_profile = is_own_profile
+    )
+
+@auth.route("/profile/edit", methods=["GET", "POST"])
+@login_required
+def profile_edit():
+    if request.method == "POST":
+        display_name = request.form.get("display_name", "").strip()
+        bio          = request.form.get("bio", "").strip()
+ 
+        
+        current_user.display_name = display_name or None
+        current_user.bio          = bio or None
+ 
+        
+        avatar_file = request.files.get("avatar")
+        if avatar_file and avatar_file.filename != "":
+            try:
+                result = cloudinary.uploader.upload(
+                    avatar_file,
+                    resource_type = "image",
+                    folder        = "chat_app/avatars",
+                    transformation = [{"width": 200, "height": 200, "crop": "fill", "gravity": "face"}]
+                )
+                current_user.avatar_url = result["secure_url"]
+            except Exception as e:
+                flash(f"Avatar upload failed: {str(e)}")
+ 
+        
+        banner_file = request.files.get("banner")
+        if banner_file and banner_file.filename != "":
+            try:
+                result = cloudinary.uploader.upload(
+                    banner_file,
+                    resource_type = "image",
+                    folder        = "chat_app/banners",
+                    transformation = [{"width": 1200, "height": 400, "crop": "fill"}]
+                )
+                current_user.banner_url = result["secure_url"]
+            except Exception as e:
+                flash(f"Banner upload failed: {str(e)}")
+ 
+        db.session.commit()
+        return redirect(url_for("auth.profile", username=current_user.username))
+ 
+    return render_template("profile_edit.html")
+ 

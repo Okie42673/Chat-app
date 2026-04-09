@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="profile-edit-wrapper">
+ 
+    <h2 class="Header">Edit Profile</h2>
+ 
+    <form method="POST" action="/profile/edit" enctype="multipart/form-data" class="profile-edit-form">
+ 
+        <div class="edit-section">
+            <label class="edit-label">Banner Image</label>
+            <div class="edit-banner-preview">
+                {% if current_user.banner_url %}
+                    <img src="{{ current_user.banner_url }}" alt="banner" id="bannerPreview">
+                {% else %}
+                    <div class="edit-banner-placeholder" id="bannerPreview"></div>
+                {% endif %}
+            </div>
+            <input type="file" name="banner" id="bannerInput" accept="image/*" style="display:none"
+                   onchange="previewImage(this, 'bannerPreview')">
+            <button type="button" class="hotbtn" onclick="document.getElementById('bannerInput').click()">
+                Upload Banner
+            </button>
+        </div>
+ 
+        <div class="edit-section">
+            <label class="edit-label">Profile Picture</label>
+            <div class="edit-avatar-preview">
+                {% if current_user.avatar_url %}
+                    <img src="{{ current_user.avatar_url }}" alt="avatar" id="avatarPreview">
+                {% else %}
+                    <div class="profile-avatar-fallback" id="avatarPreview">
+                        {{ current_user.username[0].upper() }}
+                    </div>
+                {% endif %}
+            </div>
+            <input type="file" name="avatar" id="avatarInput" accept="image/*" style="display:none"
+                   onchange="previewImage(this, 'avatarPreview')">
+            <button type="button" class="hotbtn" onclick="document.getElementById('avatarInput').click()">
+                Upload Avatar
+            </button>
+        </div>
+ 
+        <div class="edit-section">
+            <label class="edit-label">Display Name</label>
+            <input type="text" name="display_name" class="inp"
+                   value="{{ current_user.display_name or '' }}"
+                   placeholder="How you appear in chat"
+                   maxlength="100">
+        </div>
+ 
+        <div class="edit-section">
+            <label class="edit-label">Bio</label>
+            <textarea name="bio" class="inp edit-bio"
+                      placeholder="Tell people about yourself..."
+                      maxlength="300">{{ current_user.bio or '' }}</textarea>
+        </div>
+ 
+        <button type="submit" class="homebtn">Save Changes</button>
+        <a href="/profile/{{ current_user.username }}" class="hotbtn">Cancel</a>
+ 
+    </form>
+</div>
+ 
+<script>
+function previewImage(input, previewId) {
+    if (!input.files || input.files.length === 0) return;
+    const file  = input.files[0];
+    const url   = URL.createObjectURL(file);
+    const el    = document.getElementById(previewId);
+    if (el.tagName === 'IMG') {
+        el.src = url;
+    } else {
+        const img = document.createElement('img');
+        img.src   = url;
+        img.id    = previewId;
+        el.parentNode.replaceChild(img, el);
+    }
+}
+</script>
+{% endblock %}
