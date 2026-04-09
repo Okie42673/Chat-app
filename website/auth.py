@@ -361,7 +361,7 @@ def profile(username):
         return redirect(url_for("auth.home"))
     
     message_count = Message.query.filter_by(user_id=user.id).count()
-    room_count    = Room.query.filter_by(user_id=user.id).count()
+    room_count    = len(user.rooms)
     is_own_profile = current_user.id == user.id
 
     return render_template("profile.html",
@@ -376,7 +376,7 @@ def profile(username):
 def profile_edit():
     if request.method == "POST":
         display_name = request.form.get("display_name", "").strip()
-        bio          = request.form.get("bio", "").strip()
+        bio = request.form.get("bio", "").strip()
  
         
         current_user.display_name = display_name or None

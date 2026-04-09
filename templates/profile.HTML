@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block hotbar %}
-    <a class="hotbtn" href="/my_rooms">💬 Back to Chat</a>
+    <a class="hotbtn" href="/my_rooms">Back to Chat</a>
     <a class="hotbtn" href="/join">Join Room</a>
     <a class="hotbtn" href="/logout">Log out</a>
 {% endblock %}
@@ -38,19 +38,15 @@
             {% if user.bio %}
                 <p class="profile-bio">{{ user.bio }}</p>
             {% else %}
-                <p class="profile-bio profile-bio-empty">No bio yet.</p>
+                <p class="profile-bio profile-bio-empty"></p>
             {% endif %}
             <p class="profile-joined">Joined {{ user.joined_at.strftime('%B %Y') }}</p>
         </div>
  
         <div class="profile-stats">
             <div class="stat">
-                <span class="stat-number">{{ message_count }}</span>
-                <span class="stat-label">Messages</span>
-            </div>
-            <div class="stat">
                 <span class="stat-number">{{ room_count }}</span>
-                <span class="stat-label">Rooms Created</span>
+                <span class="stat-label">Rooms joined</span>
             </div>
         </div>
  
